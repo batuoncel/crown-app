@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { C, F, display } from '../theme';
+import { C, F, display, isNavy } from '../theme';
+import { GUIDE_PHOTO } from '../photos';
 import { Card, Enter, Icon, RoundButton, T } from '../ui';
 import { GUIDES, Guide, guideById } from '../guides';
 import { useStore } from '../store';
@@ -11,12 +12,20 @@ const LIGHT = '#F3EFE6', LIGHT_SOFT = 'rgba(243,239,230,.72)';
 
 // Card used in the Home carousel and in "More guides"
 export function GuideCard({ g, width = 220, onPress, read }: { g: Guide; width?: number; onPress: () => void; read?: boolean }) {
+  const photo = isNavy() ? GUIDE_PHOTO[g.id] : undefined;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t(g.title)}>
-      <View style={{ width, height: 168, borderRadius: 20, backgroundColor: g.tint, padding: 16, overflow: 'hidden', justifyContent: 'space-between' }}>
+      <View style={{ width, height: 168, borderRadius: 20, backgroundColor: photo ? '#000000' : g.tint, padding: 16, overflow: 'hidden', justifyContent: 'space-between', borderWidth: isNavy() ? 1 : 0, borderColor: C.line }}>
+        {photo ? (
+          <>
+            <Image source={photo} style={{ position: 'absolute', top: 0, left: 0, width, height: 168 }} resizeMode="cover" />
+            <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,.45)' }} />
+          </>
+        ) : (
         <View style={{ position: 'absolute', right: -26, top: -26, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,.07)', alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ marginLeft: -14, marginTop: 18 }}><Icon name={g.icon} size={40} color="rgba(243,239,230,.55)" w={1.6} /></View>
         </View>
+        )}
         <Text style={{ fontFamily: F.bold, fontSize: 11, letterSpacing: 1.2, color: '#E2C88E' }}>{t(g.kicker).toUpperCase()}</Text>
         <View>
           <Text style={{ fontFamily: F.bold, fontSize: 16, lineHeight: 21, color: LIGHT }} numberOfLines={3}>{t(g.title)}</Text>

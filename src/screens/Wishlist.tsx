@@ -1,7 +1,8 @@
+import { PHOTO } from '../photos';
 import React, { useState } from 'react';
-import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Image, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { C, F, currency as cur, display, fromUsd, money, pct, toUsd } from '../theme';
+import { C, F, currency as cur, display, fromUsd, isNavy, money, pct, toUsd } from '../theme';
 import { Button, Card, Enter, Icon, Pill, RoundButton, T, WatchThumb } from '../ui';
 import { byId, change12 } from '../data';
 import { Wish, useStore } from '../store';
@@ -30,7 +31,7 @@ function WishCard({ w }: { w: Wish }) {
   return (
     <Card style={{ marginTop: 12, padding: 16, borderColor: hit ? C.up : C.line, borderWidth: hit ? 2 : 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <WatchThumb brand={m.brand} size={48} radius={12} />
+        <WatchThumb brand={m.brand} kind={m.kind} size={48} radius={12} />
         <View style={{ flex: 1 }}>
           <Text style={[T.b, { fontSize: 15 }]} numberOfLines={1}>{m.brand} {m.name}</Text>
           <Text style={T.small}>{m.ref}</Text>
@@ -85,7 +86,7 @@ export function Wishlist() {
         <Text style={T.sub}>{t("Set the price you want to pay. When the market gets there, it shows up in Alerts.")}</Text>
         {wishes.length === 0 ? (
           <Enter style={{ alignItems: 'center', marginTop: 40 }}>
-            <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: C.downSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="heart" size={34} color={C.down} /></View>
+            {isNavy() ? <Image source={PHOTO.emptyWishlist} style={{ width: 220, height: 220 }} accessibilityIgnoresInvertColors /> : <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: C.downSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="heart" size={34} color={C.down} /></View>}
             <Text style={[T.b, { marginTop: 14 }]}>{t("Nothing saved yet")}</Text>
             <Button title={t("Find a watch")} icon="search" onPress={add} style={{ marginTop: 18, paddingHorizontal: 28 }} />
           </Enter>

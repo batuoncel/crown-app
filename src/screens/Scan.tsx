@@ -3,7 +3,8 @@ import { Animated, Easing, Image, Linking, Pressable, ScrollView, Text, TextInpu
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { C, F, display, money, num, pct } from '../theme';
+import { C, F, display, isNavy, money, num, pct } from '../theme';
+import { PHOTO } from '../photos';
 import { BottomCTA, Button, Card, CountUp, Enter, Halo, Icon, LineChart, Pill, RoundButton, T, WatchArt, WatchThumb } from '../ui';
 import { pickPhoto, shrink } from '../photo';
 import { LIVE_SCAN, identifyPhoto, matchModel } from '../identify';
@@ -51,15 +52,15 @@ export function Priming() {
     <View style={{ flex: 1 }}>
       {onboarded ? <View style={{ paddingHorizontal: 24, height: 44, justifyContent: 'center' }}><RoundButton icon="back" onPress={() => go('home')} label={t("Back")} /></View> : <TopBar step={5} onBack={() => go('plan')} />}
       <View style={{ flex: 1, paddingHorizontal: 24, alignItems: 'center' }}>
-        <Enter style={{ marginTop: 16 }}>
+        {isNavy() ? <Enter style={{ marginTop: 8 }}><Image source={PHOTO.camera} style={{ width: 250, height: 250 }} accessibilityIgnoresInvertColors /></Enter> : <Enter style={{ marginTop: 16 }}>
           <View style={{ width: 210, height: 270, borderRadius: 38, backgroundColor: C.ink, padding: 10, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 20, shadowOffset: { width: 0, height: 14 } }}>
             <View style={{ flex: 1, borderRadius: 30, backgroundColor: '#26291F', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               <View style={{ transform: [{ rotate: '-6deg' }] }}><WatchArt size={118} /></View>
               <View style={{ position: 'absolute', width: 140, height: 140, borderRadius: 70, borderWidth: 2, borderColor: '#D9B26A', borderStyle: 'dashed' }} />
             </View>
           </View>
-        </Enter>
-        <Text style={[T.h2, { marginTop: 28, textAlign: 'center' }]}>{t("We only need the dial.")}</Text>
+        </Enter>}
+        <Text style={[T.h2, { marginTop: isNavy() ? 12 : 28, textAlign: 'center' }]}>{t("We only need the dial.")}</Text>
         <Text style={[T.sub, { textAlign: 'center' }]}>{t("Crown uses your camera to read the dial and match the exact reference.")}</Text>
         <View style={{ alignSelf: 'stretch', gap: 12, marginTop: 20 }}>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Icon name="phone" size={20} color={C.green} /><Text style={[T.body, { fontFamily: F.semibold }]}>{t("Photos stay on your phone")}</Text></View>
@@ -316,7 +317,7 @@ export function Result() {
           <Halo size={220} />
           {scan.photo
             ? <Image source={{ uri: scan.photo }} style={{ width: 190, height: 190, borderRadius: 95, borderWidth: 4, borderColor: C.surface }} />
-            : <Enter><WatchThumb brand={m.brand} size={170} radius={85} /></Enter>}
+            : <Enter><WatchThumb brand={m.brand} kind={m.kind} size={170} radius={85} /></Enter>}
           <View style={{ position: 'absolute', bottom: 2 }}>
             <Pill text={scan.confirmed ? t('Chosen by you') : t('High match · {n}%', { n: scan.confidence ?? 94 })} bg={C.green} fg={C.onPrimary} icon="check" />
           </View>
@@ -432,7 +433,7 @@ function NoMatch() {
   const code = scan.failed && scan.error && !locked && !busy ? ` (${scan.error})` : '';
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <Icon name={u ? 'watch' : 'alert'} size={36} color={C.brassInk} />
+      {isNavy() ? <Image source={PHOTO.noMatch} style={{ width: 200, height: 200 }} accessibilityIgnoresInvertColors /> : <Icon name={u ? 'watch' : 'alert'} size={36} color={C.brassInk} />}
       <Text style={[T.h2, { textAlign: 'center', marginTop: 16 }]}>{title}</Text>
       <Text style={[T.sub, { textAlign: 'center' }]}>{sub}</Text>
       {code ? <Text style={[T.small, { marginTop: 8, fontSize: 11 }]}>Error{code}</Text> : null}
@@ -476,7 +477,7 @@ export function Partial() {
             <Enter key={m.id} delay={80 * i}>
               <Pressable onPress={() => { Haptics.selectionAsync(); setSel(m.id); }} accessibilityRole="radio" accessibilityState={{ selected: s }}>
                 <Card selected={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: s ? 15 : 16, marginBottom: 12 }}>
-                  <WatchThumb brand={m.brand} size={52} radius={14} />
+                  <WatchThumb brand={m.brand} kind={m.kind} size={52} radius={14} />
                   <View style={{ flex: 1 }}>
                     <Text style={[T.label, { color: C.ink }]}>{m.brand.toUpperCase()}</Text>
                     <Text style={T.b}>{m.name}</Text>
@@ -531,7 +532,7 @@ export function Search() {
         ) : list.map(m => (
           <Pressable key={m.id} onPress={() => pick(m)}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
-              <WatchThumb brand={m.brand} size={44} radius={12} />
+              <WatchThumb brand={m.brand} kind={m.kind} size={44} radius={12} />
               <View style={{ flex: 1 }}>
                 <Text style={[T.b, { fontSize: 15 }]}>{m.brand} {m.name}</Text>
                 <Text style={T.small}>{m.ref}</Text>

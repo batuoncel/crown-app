@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { C, F, display, money, pct } from '../theme';
-import { BottomCTA, Button, Card, CountUp, Enter, Icon, LineChart, Logo, Pill, RoundButton, T, WatchArt, WatchThumb } from '../ui';
+import { C, F, display, isNavy, money, pct } from '../theme';
+import { BottomCTA, Button, Card, ChangePill, CountUp, Enter, Icon, LineChart, Logo, Pill, RangeChips, RoundButton, T, WatchArt, WatchThumb } from '../ui';
 import { GuideCarousel } from './Guide';
 import { byId, change12, hasPrice, conditionFactor, marketSignal, ownedValue, papersFactor, planSlots, serviceDue, valueOf } from '../data';
 import { useStore } from '../store';
 import { useAutoMarket } from './MarketCard';
+import { PHOTO } from '../photos';
 import { fmtDate as fmtLocalDate, t } from '../i18n';
 
 const fmtDate = (d: Date) => fmtLocalDate(d, { month: 'short', day: 'numeric' });
@@ -14,6 +15,7 @@ const fmtDate = (d: Date) => fmtLocalDate(d, { month: 'short', day: 'numeric' })
 // ---------- 8. Paywall ----------
 export function Paywall() {
   const { go, answers, setPro } = useStore();
+  const { width } = useWindowDimensions();
   const [plan, setPlan] = useState<'year' | 'week'>('year');
   const headline = answers.goal === 'sell' ? t('Know the right moment to sell.') : answers.goal === 'buy' ? t('Never overpay for a watch again.') : t("See your collection's value, every week.");
   const perks = [
@@ -27,7 +29,9 @@ export function Paywall() {
     return (
       <Pressable onPress={() => { Haptics.selectionAsync(); setPlan(id); }} accessibilityRole="radio" accessibilityState={{ selected: s }}>
         <Card selected={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: s ? 15 : 16, marginTop: best ? 20 : 10 }}>
-          <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: s ? 7 : 2, borderColor: s ? C.green : C.line }} />
+          {isNavy()
+            ? <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: s ? C.ink : 'transparent', borderWidth: s ? 0 : 2, borderColor: C.dash, alignItems: 'center', justifyContent: 'center' }}>{s ? <Icon name="check" size={15} color={C.paper} w={2.6} /> : null}</View>
+            : <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: s ? 7 : 2, borderColor: s ? C.green : C.line }} />}
           <View style={{ flex: 1 }}>
             <Text style={T.b}>{title}</Text>
             <Text style={[T.small, { fontSize: 12.5 }]}>{sub}</Text>
@@ -36,7 +40,7 @@ export function Paywall() {
             <Text style={T.b}>{price}</Text>
             <Text style={[T.small, { fontSize: 12 }]}>{unit}</Text>
           </View>
-          {best ? <View style={{ position: 'absolute', top: -13, right: 14, backgroundColor: C.brass, borderRadius: 12, height: 24, paddingHorizontal: 10, justifyContent: 'center' }}><Text style={{ fontFamily: F.bold, fontSize: 11.5, color: C.ink }}>{t("Best value")}</Text></View> : null}
+          {best ? <View style={{ position: 'absolute', top: -13, right: 14, backgroundColor: C.brass, borderRadius: 12, height: 24, paddingHorizontal: 10, justifyContent: 'center' }}><Text style={{ fontFamily: F.bold, fontSize: 11.5, color: isNavy() ? C.onPrimary : C.ink, letterSpacing: isNavy() ? 0.6 : 0 }}>{isNavy() ? t("Best value").toUpperCase() : t("Best value")}</Text></View> : null}
         </Card>
       </Pressable>
     );
@@ -48,12 +52,13 @@ export function Paywall() {
         <Text style={[T.small, { fontFamily: F.semibold }]}>{t("Free plan: 1 watch")}</Text>
       </View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 10 }} showsVerticalScrollIndicator={false}>
+        {isNavy() ? <Image source={PHOTO.paywall} style={{ marginHorizontal: -24, marginTop: -10, marginBottom: 8, width: width, height: width * 0.5 }} resizeMode="cover" /> : null}
         <Text style={[T.eyebrow, { color: C.brassInk }]}>{t("Crown Pro")}</Text>
         <Text style={[T.h2, { marginTop: 8 }]}>{headline}</Text>
         <View style={{ gap: 11, marginTop: 18 }}>
           {perks.map(p => (
             <View key={p} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-              <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.greenSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={15} color={C.green} w={2.4} /></View>
+              {isNavy() ? <Icon name="check" size={20} color={C.brass} w={2.2} /> : <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.greenSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={15} color={C.green} w={2.4} /></View>}
               <Text style={[T.body, { fontFamily: F.semibold }]}>{p}</Text>
             </View>
           ))}
@@ -71,17 +76,19 @@ export function Paywall() {
 export function ProWelcome() {
   const { go } = useStore();
   return (
-    <View style={{ flex: 1, backgroundColor: C.green, padding: 24, justifyContent: 'space-between' }}>
+    <View style={{ flex: 1, backgroundColor: isNavy() ? C.paper : C.green, padding: 24, justifyContent: 'space-between' }}>
       <View />
       <Enter style={{ alignItems: 'center' }}>
-        <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(243,239,230,.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={44} color={C.brass} w={2.4} /></View>
-        <Text style={[T.h1, { color: C.onPrimary, textAlign: 'center', marginTop: 28 }]}>{t("Welcome to Pro.")}</Text>
-        <Text style={[T.sub, { color: C.onPrimarySoft, textAlign: 'center' }]}>{t("Your alerts are on and your full price history is unlocked.")}</Text>
-        <View style={{ marginTop: 18, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(243,239,230,.12)' }}>
-          <Text style={{ fontFamily: F.semibold, fontSize: 12.5, color: C.onPrimarySoft }}>{t("Demo: no payment was taken")}</Text>
+        {isNavy()
+          ? <Image source={PHOTO.proWelcome} style={{ width: 240, height: 240 }} accessibilityIgnoresInvertColors />
+          : <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(243,239,230,.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={44} color={C.brass} w={2.4} /></View>}
+        <Text style={[T.h1, { color: isNavy() ? C.ink : C.onPrimary, textAlign: 'center', marginTop: isNavy() ? 4 : 28 }]}>{t("Welcome to Pro.")}</Text>
+        <Text style={[T.sub, { color: isNavy() ? C.stone : C.onPrimarySoft, textAlign: 'center' }]}>{t("Your alerts are on and your full price history is unlocked.")}</Text>
+        <View style={{ marginTop: 18, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: isNavy() ? C.surface : 'rgba(243,239,230,.12)' }}>
+          <Text style={{ fontFamily: F.semibold, fontSize: 12.5, color: isNavy() ? C.stone : C.onPrimarySoft }}>{t("Demo: no payment was taken")}</Text>
         </View>
       </Enter>
-      <Button title={t("Go to my collection")} kind="light" onPress={() => go('home')} />
+      <Button title={t("Go to my collection")} kind={isNavy() ? 'primary' : 'light'} onPress={() => go('home')} />
     </View>
   );
 }
@@ -90,10 +97,11 @@ export function ProWelcome() {
 type Tab = 'home' | 'wishlist' | 'alerts' | 'settings';
 export function TabBar({ active }: { active: Tab }) {
   const { go } = useStore();
+  const on = isNavy() ? C.brass : C.green; // navy: the active tab is gold
   const TabItem = ({ id, icon, label }: { id: Tab; icon: string; label: string }) => (
     <Pressable onPress={() => { Haptics.selectionAsync(); go(id); }} style={{ alignItems: 'center', gap: 4, flex: 1 }} accessibilityRole="tab" accessibilityState={{ selected: active === id }}>
-      <Icon name={icon} size={23} color={active === id ? C.green : C.stone} />
-      <Text numberOfLines={1} style={{ fontFamily: F.semibold, fontSize: 10.5, color: active === id ? C.green : C.stone, maxWidth: '100%', paddingHorizontal: 2 }}>{label}</Text>
+      <Icon name={icon} size={23} color={active === id ? on : C.stone} />
+      <Text numberOfLines={1} style={{ fontFamily: F.semibold, fontSize: 10.5, color: active === id ? on : C.stone, maxWidth: '100%', paddingHorizontal: 2 }}>{label}</Text>
     </Pressable>
   );
   return (
@@ -101,7 +109,7 @@ export function TabBar({ active }: { active: Tab }) {
       <TabItem id="home" icon="watch" label={t("Collection")} />
       <TabItem id="wishlist" icon="heart" label={t("Wishlist")} />
       <Pressable onPress={() => go('priming')} style={{ alignItems: 'center', gap: 4, flex: 1 }} accessibilityRole="button" accessibilityLabel={t("Scan a watch")}>
-        <View style={{ width: 54, height: 54, marginTop: -24, borderRadius: 27, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center', shadowColor: C.green, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } }}><Icon name="scan" size={24} color={C.onPrimary} /></View>
+        <View style={{ width: isNavy() ? 60 : 54, height: isNavy() ? 60 : 54, marginTop: isNavy() ? -30 : -24, borderRadius: 30, backgroundColor: C.green, borderWidth: isNavy() ? 4 : 0, borderColor: C.paper, alignItems: 'center', justifyContent: 'center', shadowColor: C.green, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } }}><Icon name="scan" size={24} color={C.onPrimary} /></View>
         <Text style={{ fontFamily: F.semibold, fontSize: 11, color: C.stone }}>{t("Scan")}</Text>
       </Pressable>
       <TabItem id="alerts" icon="bell" label={t("Alerts")} />
@@ -149,12 +157,12 @@ export function Home() {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, height: 44 }}>
         <Logo onLongPress={reset} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        {pro ? <Pill text={t("Pro")} bg={C.brassSoft} fg={C.brassInk} /> : <Pressable onPress={() => go('paywall')} hitSlop={12} style={{ paddingVertical: 6 }} accessibilityRole="button"><Pill text={t("Try Pro")} bg={C.greenSoft} fg={C.green} /></Pressable>}
+        {pro ? <Pill text={t("Pro")} bg={C.brassSoft} fg={C.brassInk} /> : <Pressable onPress={() => go('paywall')} hitSlop={12} style={{ paddingVertical: 6 }} accessibilityRole="button">{isNavy() ? <View style={{ height: 32, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1.5, borderColor: C.brass, justifyContent: 'center' }}><Text style={{ fontFamily: F.bold, fontSize: 13.5, color: C.brass }}>{t("Try Pro")}</Text></View> : <Pill text={t("Try Pro")} bg={C.greenSoft} fg={C.green} />}</Pressable>}
         </View>
       </View>
       {models.length === 0 ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }}>
-          <View style={{ opacity: 0.35 }}><WatchArt size={110} strap={false} /></View>
+          {isNavy() ? <Image source={PHOTO.emptyCollection} style={{ width: 220, height: 220 }} accessibilityIgnoresInvertColors /> : <View style={{ opacity: 0.35 }}><WatchArt size={110} strap={false} /></View>}
           <Text style={[T.h2, { textAlign: 'center', marginTop: 20 }]}>{t("Your collection is empty.")}</Text>
           <Text style={[T.sub, { textAlign: 'center' }]}>{t("Scan your first watch to see what it is worth today.")}</Text>
           <Button title={t("Scan a watch")} icon="scan" onPress={() => go('priming')} style={{ marginTop: 24, paddingHorizontal: 28 }} />
@@ -164,11 +172,16 @@ export function Home() {
           <Text style={T.label}>{t("YOUR COLLECTION")}</Text>
           <CountUp to={total} style={{ fontFamily: F.serif, ...display(52), lineHeight: 58, color: C.ink }} />
           <Text style={{ fontFamily: F.bold, fontSize: 14, color: delta >= 0 ? C.up : C.down }}>
-            {delta >= 0 ? '▲ ' : '▼ '}{money(Math.abs(delta))} ({Math.abs(dpct).toFixed(1)}%) <Text style={{ fontFamily: F.medium, color: C.stone }}>{range === '1M' ? t('past month') : range === '6M' ? t('past 6 months') : range === '5Y' ? t('past 12 months (demo data covers 1 year)') : t('past 12 months')}</Text>
+            {isNavy() ? (delta >= 0 ? '↗ +' : '↘ −') : delta >= 0 ? '▲ ' : '▼ '}{money(Math.abs(delta))} ({Math.abs(dpct).toFixed(1)}%) <Text style={{ fontFamily: F.medium, color: C.stone }}>{range === '1M' ? t('past month') : range === '6M' ? t('past 6 months') : range === '5Y' ? t('past 12 months (demo data covers 1 year)') : t('past 12 months')}</Text>
           </Text>
           <View style={{ marginTop: 18, marginBottom: 8 }}>
-            <LineChart data={shown} width={width - 48} height={110} color={C.green} />
+            <LineChart data={shown} width={width - 48} height={isNavy() ? 150 : 110} color={C.green} />
           </View>
+          {isNavy() ? (
+            <View style={{ marginTop: 14 }}>
+              <RangeChips options={['1M', '6M', '1Y', '5Y'] as const} value={range} locked={pro ? [] : ['5Y']} onPick={r => (r === '5Y' && !pro ? go('paywall') : setRange(r))} />
+            </View>
+          ) : (
           <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
             {(['1M', '6M', '1Y', '5Y'] as const).map(t => {
               const locked = t === '5Y' && !pro;
@@ -182,6 +195,7 @@ export function Home() {
               );
             })}
           </View>
+          )}
 
           {paidOnes.length ? (
             <Card style={{ marginTop: 16, padding: 14, flexDirection: 'row' }}>
@@ -206,7 +220,7 @@ export function Home() {
           )}
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 24 }}>
-            <Text style={[T.b, { fontSize: 17 }]}>{t("Watches")}</Text>
+            <Text style={isNavy() ? [T.label, { color: C.ink, fontSize: 13 }] : [T.b, { fontSize: 17 }]}>{isNavy() ? t("Watches").toUpperCase() : t("Watches")}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 14 }}>
               <Text style={T.small}>{pro ? t('{a} of {b} in your plan', { a: models.length, b: planSlots(answers.count) }) : t('{a} of 1 on the free plan', { a: models.length })}</Text>
               <Pressable onPress={() => { Haptics.selectionAsync(); setEditing(e => !e); }} hitSlop={10} accessibilityRole="button">
@@ -220,9 +234,9 @@ export function Home() {
               <Enter key={m.id} delay={60 * i}>
                 <Pressable onPress={editing ? undefined : () => { Haptics.selectionAsync(); openWatch(m.id); }} accessibilityRole="button" accessibilityLabel={t('Open {name}', { name: `${m.brand} ${m.name}` })}>
                 <Card style={{ marginTop: 12, paddingVertical: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                  <WatchThumb photo={owned.photo} brand={m.brand} size={56} radius={14} />
+                  <WatchThumb photo={owned.photo} brand={m.brand} kind={m.kind} size={56} radius={14} />
                   <View style={{ flex: 1 }}>
-                    <Text style={[T.b, { fontSize: 15 }]} numberOfLines={1}>{m.brand} {m.name}</Text>
+                    <Text style={[T.b, { fontSize: 15 }, isNavy() && { textTransform: 'uppercase', letterSpacing: 0.3 }]} numberOfLines={1}>{m.brand} {m.name}</Text>
                     <Text style={[T.small, { fontSize: 12.5 }]} numberOfLines={1}>{owned.paid ? t('Paid {amount}', { amount: money(owned.paid) }) : m.ref}</Text>
                   </View>
                   {editing ? (
@@ -236,11 +250,12 @@ export function Home() {
                       {hasPrice(m) ? (
                         <>
                           <Text style={{ fontFamily: F.serif, ...display(20), color: C.ink }}>{money(v.mid)}</Text>
-                          {m.history.length ? <Text style={{ fontFamily: F.bold, fontSize: 12, color: ch >= 0 ? C.up : C.down }}>{pct(ch)}</Text> : <Text style={{ fontFamily: F.semibold, fontSize: 11.5, color: C.stone }}>eBay price</Text>}
+                          {m.history.length ? (isNavy() ? <View style={{ marginTop: 4 }}><ChangePill value={ch} size="s" /></View> : <Text style={{ fontFamily: F.bold, fontSize: 12, color: ch >= 0 ? C.up : C.down }}>{pct(ch)}</Text>) : <Text style={{ fontFamily: F.semibold, fontSize: 11.5, color: C.stone }}>eBay price</Text>}
                         </>
                       ) : <Text style={{ fontFamily: F.semibold, fontSize: 12.5, color: C.stone }}>No price yet</Text>}
                     </View>
                   )}
+                  {isNavy() && !editing ? <Icon name="chevron" size={18} color={C.stone} /> : null}
                 </Card>
                 </Pressable>
               </Enter>

@@ -85,7 +85,7 @@ export function Report() {
               return (
                 <Pressable key={o.modelId} onPress={() => openWatch(o.modelId)} accessibilityRole="button">
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line, marginTop: 8 }}>
-                    <WatchThumb photo={o.photo} brand={m.brand} size={34} radius={9} />
+                    <WatchThumb photo={o.photo} brand={m.brand} kind={m.kind} size={34} radius={9} />
                     <Text style={[T.body, { flex: 1 }]} numberOfLines={1}>{m.brand} {m.name}</Text>
                     <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.green }}>{t('Add')}</Text>
                   </View>

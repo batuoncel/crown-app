@@ -4,6 +4,7 @@ import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradie
 import * as Haptics from 'expo-haptics';
 import { C, F, display, headline, money, setPalette, ThemeName, isNavy } from './theme';
 import type { WatchKind } from './data';
+import { kindPhoto } from './photos';
 import { t } from './i18n';
 
 // ---------- icons (Phosphor-style strokes) ----------
@@ -44,6 +45,11 @@ const P: Record<string, string> = {
   chevron: 'M9.5 5.5L16 12l-6.5 6.5',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   contrast: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M12 3.5v17M12 7h4.5M12 10.5h7.5M12 14h7.5M12 17.5h4.5',
+  trend: 'M3.5 16.5l6-6 4 4 7-7M15 7.5h5.5V13',
+  trendDown: 'M3.5 7.5l6 6 4-4 7 7M15 16.5h5.5V11',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  glare: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM4 20L20 4',
+  checkCircle: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M8 12.3l2.7 2.7L16 9.6',
 };
 export function Icon({ name, size = 22, color = C.ink, w = 1.8 }: { name: keyof typeof P | string; size?: number; color?: string; w?: number }) {
   return (
@@ -130,9 +136,37 @@ function Seg({ on }: { on: boolean }) {
 }
 
 export function Card({ children, style, selected }: { children: React.ReactNode; style?: ViewStyle; selected?: boolean }) {
-  // navy: borderless cards, Revolut-style; the selection ring stays
-  const edge = isNavy() ? (selected ? 2 : 0) : selected ? 2 : 1;
-  return <View style={[{ backgroundColor: selected ? C.selectedBg : C.surface, borderRadius: isNavy() ? 24 : 20, borderWidth: edge, borderColor: selected ? C.green : C.line }, style]}>{children}</View>;
+  return <View style={[{ backgroundColor: selected ? C.selectedBg : C.surface, borderRadius: 20, borderWidth: selected ? 2 : 1, borderColor: selected ? C.green : C.line }, style]}>{children}</View>;
+}
+
+// price move as a tinted pill with a trend arrow ("↗ +4.2%")
+export function ChangePill({ value, size = 'm' }: { value: number; size?: 's' | 'm' }) {
+  const up = value >= 0, fg = up ? C.up : C.down, s = size === 's';
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: s ? 24 : 28, paddingHorizontal: s ? 8 : 10, borderRadius: 14, backgroundColor: up ? C.upSoft : C.downSoft, alignSelf: 'flex-end' }}>
+      <Icon name={up ? 'trend' : 'trendDown'} size={s ? 13 : 15} color={fg} w={2.2} />
+      <Text style={{ fontFamily: F.bold, fontSize: s ? 12 : 13, color: fg }}>{(up ? '+' : '−') + Math.abs(value).toFixed(1)}%</Text>
+    </View>
+  );
+}
+
+// time-range selector: separate pills, the chosen one filled
+export function RangeChips<K extends string>({ options, value, onPick, locked = [] }: { options: readonly K[]; value: K; onPick: (k: K) => void; locked?: K[] }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+      {options.map(o => {
+        const on = o === value, lock = locked.includes(o);
+        return (
+          <Pressable key={o} onPress={() => { Haptics.selectionAsync(); onPick(o); }} accessibilityRole="button" accessibilityState={{ selected: on }}>
+            <View style={{ height: 34, minWidth: 56, paddingHorizontal: 14, borderRadius: 17, flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.ink : C.surface, borderWidth: 1, borderColor: on ? C.ink : C.line }}>
+              {lock ? <Icon name="lock" size={12} color={C.stone} /> : null}
+              <Text style={{ fontFamily: F.bold, fontSize: 13, color: on ? C.paper : C.stone }}>{o}</Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
 }
 
 export function Pill({ text, bg, fg, icon }: { text: string; bg: string; fg: string; icon?: string }) {
@@ -146,8 +180,10 @@ export function Pill({ text, bg, fg, icon }: { text: string; bg: string; fg: str
 
 // The user's own photo of the watch. There are tens of thousands of references, so there is no
 // stock drawing per model: without a photo we show a brand monogram instead.
-export function WatchThumb({ photo, brand, size, radius = size * 0.25, style }: { photo?: string; brand: string; size: number; radius?: number; style?: ViewStyle }) {
+// In the navy theme a studio photo of the same case type stands in until the user adds their own.
+export function WatchThumb({ photo, brand, kind, size, radius = size * 0.25, style }: { photo?: string; brand: string; kind?: WatchKind; size: number; radius?: number; style?: ViewStyle }) {
   if (photo) return <Image source={{ uri: photo }} style={[{ width: size, height: size, borderRadius: radius, backgroundColor: C.line }, style as object]} accessibilityLabel={t('Your photo of the {brand}', { brand })} />;
+  if (isNavy() && kind) return <Image source={kindPhoto(kind)} style={[{ width: size, height: size, borderRadius: radius, backgroundColor: '#000000', borderWidth: 1, borderColor: C.line }, style as object]} accessibilityLabel={brand} />;
   const initials = brand.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   return (
     <View style={[{ width: size, height: size, borderRadius: radius, backgroundColor: C.halo, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line }, style]}>
@@ -440,17 +476,34 @@ export function WatchArt({ size, look, strap = true, dial, dialHi }: { size: num
 }
 
 // ---------- line chart ----------
-export function LineChart({ data, width, height, color = C.green, fill = true }: { data: number[]; width: number; height: number; color?: string; fill?: boolean }) {
+let chartIds = 0;
+// smooth curve through the points (Catmull-Rom as cubic Béziers)
+const smooth = (pts: number[][]) =>
+  pts.reduce((d, p, i) => {
+    if (!i) return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    const p0 = pts[i - 2] ?? pts[i - 1], p1 = pts[i - 1], p3 = pts[i + 1] ?? p;
+    const c1 = [p1[0] + (p[0] - p0[0]) / 6, p1[1] + (p[1] - p0[1]) / 6], c2 = [p[0] - (p3[0] - p1[0]) / 6, p[1] - (p3[1] - p1[1]) / 6];
+    return `${d} C${c1.map(n => n.toFixed(1)).join(' ')} ${c2.map(n => n.toFixed(1)).join(' ')} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  }, '');
+
+export function LineChart({ data, width, height, color = C.green, fill = true, dot = true }: { data: number[]; width: number; height: number; color?: string; fill?: boolean; dot?: boolean }) {
+  const id = useRef('c' + chartIds++).current; // SVG ids are shared across the whole web page
   const max = Math.max(...data), min = Math.min(...data), span = max - min || 1;
   const pts = data.map((v, i) => [(i * width) / (data.length - 1), height - 8 - ((v - min) / span) * (height - 18)]);
-  const d = 'M' + pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L');
+  const navy = isNavy();
+  const d = navy ? smooth(pts) : 'M' + pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L');
   const last = pts[pts.length - 1];
   return (
     <Svg width={width} height={height} style={{ overflow: 'visible' }}>
-      {fill ? <Path d={`${d} L${width} ${height} L0 ${height}Z`} fill={color} opacity={0.08} /> : null}
-      <Path d={d} fill="none" stroke={color} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" />
-      <Circle cx={last[0]} cy={last[1]} r={10} fill={color} opacity={0.15} />
-      <Circle cx={last[0]} cy={last[1]} r={5} fill={color} />
+      {navy ? (
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={color} stopOpacity={0.28} /><Stop offset="1" stopColor={color} stopOpacity={0} /></LinearGradient>
+        </Defs>
+      ) : null}
+      {fill ? <Path d={`${d} L${width} ${height} L0 ${height}Z`} fill={navy ? `url(#${id})` : color} opacity={navy ? 1 : 0.08} /> : null}
+      <Path d={d} fill="none" stroke={color} strokeWidth={navy ? 2.6 : 2.2} strokeLinejoin="round" strokeLinecap="round" />
+      {dot ? <Circle cx={last[0]} cy={last[1]} r={10} fill={color} opacity={0.15} /> : null}
+      {dot ? <Circle cx={last[0]} cy={last[1]} r={5} fill={color} /> : null}
     </Svg>
   );
 }
@@ -471,9 +524,22 @@ export function Logo({ color = C.ink, onLongPress }: { color?: string; onLongPre
   return (
     <Pressable onLongPress={onLongPress} delayLongPress={900} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityLabel={t("Crown")}>
       {isNavy()
-        ? <Image source={require('../assets/crown-mark.png')} style={{ width: 32, height: 32, borderRadius: 9 }} />
+        ? <CrownGlyph size={26} />
         : <Image source={require('../assets/crown-mark-light.png')} style={{ width: 36, height: 36, marginHorizontal: -2 }} />}
-      <Text style={{ fontFamily: F.serif, fontSize: isNavy() ? 20 : 24, letterSpacing: 3, color }}>{t("CROWN")}</Text>
+      <Text style={{ fontFamily: isNavy() ? F.bold : F.serif, fontSize: isNavy() ? 19 : 24, letterSpacing: isNavy() ? 4 : 3, color }}>{t("CROWN")}</Text>
     </Pressable>
+  );
+}
+
+// Solid crown mark (navy theme): three points with ball tips on a band.
+export function CrownGlyph({ size = 26, color = C.brass }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size * 0.8} viewBox="0 0 30 24">
+      <Path d="M3 7.5l6 5.5L15 4l6 9 6-5.5-2.2 11H5.2z" fill={color} />
+      <Rect x={5} y={20} width={20} height={3} rx={1} fill={color} />
+      <Circle cx={3} cy={6.5} r={2} fill={color} />
+      <Circle cx={15} cy={3} r={2} fill={color} />
+      <Circle cx={27} cy={6.5} r={2} fill={color} />
+    </Svg>
   );
 }

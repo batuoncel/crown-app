@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Image, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { C, F, display, money, num } from '../theme';
-import { BottomCTA, Button, Card, Enter, Halo, Icon, LineChart, Logo, Pill, Progress, RoundButton, T, WatchArt, WatchThumb } from '../ui';
-import { Answers, BRANDS, MODELS, planSlots } from '../data';
+import { C, F, display, isNavy, money, num } from '../theme';
+import { BottomCTA, Button, Card, ChangePill, Enter, Halo, Icon, LineChart, Logo, Pill, Progress, RoundButton, T, WatchArt, WatchThumb } from '../ui';
+import { Answers, BRANDS, MODELS, WatchKind, planSlots } from '../data';
+import { PHOTO } from '../photos';
 import { useStore } from '../store';
 import { t } from '../i18n';
 
@@ -34,13 +35,15 @@ function SlideScan({ y }: { y: Animated.AnimatedInterpolation<number> }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
       <Halo />
-      <Animated.View style={{ transform: [{ translateY: y }, { rotate: '-8deg' }] }}>
-        <WatchArt size={170} />
+      <Animated.View style={{ transform: [{ translateY: y }, { rotate: isNavy() ? '0deg' : '-8deg' }] }}>
+        {isNavy() ? <Image source={PHOTO.hero} style={{ width: 300, height: 300 }} accessibilityIgnoresInvertColors /> : <WatchArt size={170} />}
       </Animated.View>
-      <View style={{ position: 'absolute', width: 220, height: 220, borderRadius: 30, borderWidth: 2, borderColor: C.brass, borderStyle: 'dashed', opacity: 0.8 }} />
+      <View style={{ position: 'absolute', width: 220, height: 220, borderRadius: isNavy() ? 6 : 30, borderWidth: isNavy() ? 1.5 : 2, borderColor: isNavy() ? 'rgba(255,255,255,.5)' : C.brass, borderStyle: 'dashed', opacity: 0.8 }} />
       <Enter delay={500} style={{ position: 'absolute', right: 20, bottom: '12%' }}>
         <View style={[tag(), { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9 }]}>
-          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={14} color={C.onPrimary} w={2.4} /></View>
+          {isNavy()
+            ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: C.ink, borderWidth: 2, borderColor: C.stone }} />
+            : <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={14} color={C.onPrimary} w={2.4} /></View>}
           <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.ink }}>{t("Rolex 126610LN · 94%")}</Text>
         </View>
       </Enter>
@@ -60,7 +63,7 @@ function SlideValue({ width }: { width: number }) {
             <Text style={{ fontFamily: F.serif, ...display(28), lineHeight: 34, color: C.ink }}>{money(13900)}–{num(15600)}</Text>
             <Text style={[T.small, { fontSize: 12 }]}>{t("Full box and papers")}</Text>
           </View>
-          <Pill text="▲ 4.2%" bg={C.upSoft} fg={C.up} />
+          {isNavy() ? <ChangePill value={4.2} size="s" /> : <Pill text="▲ 4.2%" bg={C.upSoft} fg={C.up} />}
         </View>
         <View style={{ marginTop: 12 }}><LineChart data={data} width={Math.min(width - 64, 300) - 36} height={64} color={C.up} /></View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
@@ -70,13 +73,13 @@ function SlideValue({ width }: { width: number }) {
       </View>
       <Enter delay={400} style={{ position: 'absolute', left: 22, top: '10%' }}>
         <View style={[tag(), { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9 }]}>
-          <Icon name="box" size={16} color={C.brassInk} />
+          {isNavy() ? <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: C.upSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={12} color={C.up} w={2.6} /></View> : <Icon name="box" size={16} color={C.brassInk} />}
           <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: C.ink }}>{t("Box & papers +6%")}</Text>
         </View>
       </Enter>
       <Enter delay={700} style={{ position: 'absolute', right: 22, bottom: '10%' }}>
         <View style={[tag(), { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9 }]}>
-          <Icon name="chart" size={16} color={C.green} />
+          <Icon name={isNavy() ? 'search' : 'chart'} size={16} color={isNavy() ? C.stone : C.green} />
           <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: C.ink }}>{t("1,840 listings checked")}</Text>
         </View>
       </Enter>
@@ -86,9 +89,9 @@ function SlideValue({ width }: { width: number }) {
 
 function SlideCollection({ width }: { width: number }) {
   const rows = [
-    { b: 'Rolex', n: 'Submariner Date', v: 15650, c: '▲ 4.2%' },
-    { b: 'Omega', n: 'Speedmaster', v: 6680, c: '▲ 4.1%' },
-    { b: 'Cartier', n: 'Santos', v: 7470, c: '▲ 2.2%' },
+    { b: 'Rolex', n: 'Submariner Date', v: 15650, c: '▲ 4.2%', k: 'diver' as WatchKind },
+    { b: 'Omega', n: 'Speedmaster', v: 6680, c: '▲ 4.1%', k: 'chrono' as WatchKind },
+    { b: 'Cartier', n: 'Santos', v: 7470, c: '▲ 2.2%', k: 'square' as WatchKind },
   ];
   const w = Math.min(width - 64, 300);
   return (
@@ -99,9 +102,9 @@ function SlideCollection({ width }: { width: number }) {
         <Text style={{ fontFamily: F.serif, ...display(34), lineHeight: 40, color: C.ink }}>{money(29800)}</Text>
         {rows.map(r => (
           <View key={r.b} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
-            <WatchThumb brand={r.b} size={34} radius={10} />
+            <WatchThumb brand={r.b} kind={r.k} size={isNavy() ? 42 : 34} radius={10} />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.ink }} numberOfLines={1}>{r.b} {r.n}</Text>
+              <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.ink, textTransform: isNavy() ? 'uppercase' : 'none' }} numberOfLines={1}>{r.b} {r.n}</Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
               <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.ink }}>{money(r.v)}</Text>
@@ -159,8 +162,8 @@ export function Promise_() {
           <View key={i} style={{ width, flex: 1 }}>
             {i === 0 ? <SlideScan y={y} /> : i === 1 ? <SlideValue width={width} /> : <SlideCollection width={width} />}
             <View style={{ paddingHorizontal: 24, minHeight: 150 }}>
-              <Text style={T.h1}>{t(s.title)}</Text>
-              <Text style={T.sub}>{t(s.sub)}</Text>
+              <Text style={[T.h1, isNavy() && { textAlign: 'center' }]}>{t(s.title)}</Text>
+              <Text style={[T.sub, isNavy() && { textAlign: 'center' }]}>{t(s.sub)}</Text>
             </View>
           </View>
         ))}
@@ -168,7 +171,7 @@ export function Promise_() {
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, paddingTop: 10 }} accessibilityLabel={t('Slide {a} of {b}', { a: page + 1, b: SLIDES.length })}>
         {SLIDES.map((_, i) => (
           <Pressable key={i} onPress={() => to(i)} hitSlop={6}>
-            <View style={{ width: i === page ? 22 : 7, height: 7, borderRadius: 4, backgroundColor: i === page ? C.green : C.line }} />
+            <View style={{ width: i === page && !isNavy() ? 22 : 8, height: isNavy() ? 8 : 7, borderRadius: 4, backgroundColor: i === page ? C.green : isNavy() ? C.dash : C.line }} />
           </Pressable>
         ))}
       </View>
@@ -178,7 +181,7 @@ export function Promise_() {
     </View>
   );
 }
-const tag = () => ({ backgroundColor: C.surface, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, shadowColor: '#15140F', shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4 }) as const;
+const tag = () => ({ backgroundColor: C.surface, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, borderWidth: isNavy() ? 1 : 0, borderColor: C.line, shadowColor: isNavy() ? '#000000' : '#15140F', shadowOpacity: isNavy() ? 0.6 : 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4 }) as const;
 
 // ---------- 2. Goal ----------
 const GOALS: { key: NonNullable<Answers['goal']>; icon: string; title: string; sub: string }[] = [
@@ -192,7 +195,7 @@ export function Goal() {
     <View style={{ flex: 1 }}>
       <TopBar step={2} onBack={() => go('promise')} />
       <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 24 }}>
-        <Text style={T.eyebrow}>{t("Your goal")}</Text>
+        {isNavy() ? null : <Text style={T.eyebrow}>{t("Your goal")}</Text>}
         <Text style={[T.h2, { marginTop: 10 }]}>{t("What brings you to Crown?")}</Text>
         <Text style={[T.sub, { marginBottom: 24 }]}>{t("We'll shape your plan around it.")}</Text>
         {GOALS.map((g, i) => {
@@ -201,12 +204,14 @@ export function Goal() {
             <Enter key={g.key} delay={80 * i}>
               <Pressable onPress={() => { Haptics.selectionAsync(); setAnswers({ goal: g.key }); }} accessibilityRole="radio" accessibilityState={{ selected: sel }}>
                 <Card selected={sel} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: sel ? 17 : 18, marginBottom: 12 }}>
-                  <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: sel ? C.greenSoft : C.paper, alignItems: 'center', justifyContent: 'center' }}><Icon name={g.icon} size={24} color={sel ? C.green : C.ink} /></View>
+                  <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: isNavy() ? 'transparent' : sel ? C.greenSoft : C.paper, alignItems: 'center', justifyContent: 'center' }}><Icon name={g.icon} size={isNavy() ? 26 : 24} color={sel ? C.green : C.ink} /></View>
                   <View style={{ flex: 1 }}>
                     <Text style={T.b}>{t(g.title)}</Text>
                     <Text style={[T.small, { fontSize: 13.5 }]}>{t(g.sub)}</Text>
                   </View>
-                  <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: sel ? 7 : 2, borderColor: sel ? C.green : C.line }} />
+                  {isNavy()
+                    ? <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>{sel ? <Icon name="check" size={22} color={C.ink} w={2.2} /> : null}</View>
+                    : <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: sel ? 7 : 2, borderColor: sel ? C.green : C.line }} />}
                 </Card>
               </Pressable>
             </Enter>
@@ -378,14 +383,22 @@ export function Plan() {
     <View style={{ flex: 1 }}>
       <TopBar step={4} onBack={() => go('about')} />
       <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 24 }}>
-        <Text style={T.eyebrow}>{t("Your plan")}</Text>
+        {isNavy() ? null : <Text style={T.eyebrow}>{t("Your plan")}</Text>}
         <Text style={[T.h2, { marginTop: 10 }]}>{goalTitle}</Text>
         <Text style={[T.sub, { marginBottom: 20 }]}>{t("Built from your answers. You can change it any time.")}</Text>
         <Card>
+          {isNavy() ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 }}>
+              <Text style={T.label}>{t("Your plan").toUpperCase()}</Text>
+              <View style={{ height: 26, paddingHorizontal: 12, borderRadius: 13, backgroundColor: C.brass, justifyContent: 'center' }}><Text style={{ fontFamily: F.bold, fontSize: 12, color: C.onPrimary }}>{t("Best value")}</Text></View>
+            </View>
+          ) : null}
           {rows.map((r, i) => (
             <Enter key={i} delay={120 * i}>
-              <View style={{ flexDirection: 'row', gap: 14, padding: 16, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
-                <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: C.greenSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={r.icon} size={20} color={C.green} /></View>
+              <View style={{ flexDirection: 'row', gap: 14, padding: 16, borderTopWidth: i && !isNavy() ? 1 : 0, borderTopColor: C.line }}>
+                {isNavy()
+                  ? <Icon name="checkCircle" size={26} color={i === 0 ? C.up : C.brass} w={1.8} />
+                  : <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: C.greenSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={r.icon} size={20} color={C.green} /></View>}
                 <View style={{ flex: 1 }}>
                   <Text style={[T.b, { fontSize: 15.5 }]}>{r.t}</Text>
                   <Text style={T.small}>{r.s}</Text>

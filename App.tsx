@@ -36,7 +36,7 @@ function Router() {
   if (!ready) return <Splash />;
   const Screen = SCREENS[route];
   const dark = DARK.includes(route);
-  const bg = route === 'proWelcome' ? C.green : dark ? C.night : C.paper;
+  const bg = route === 'proWelcome' && theme !== 'navy' ? C.green : dark ? C.night : C.paper;
   return (
     <View style={{ flex: 1, backgroundColor: bg, paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <StatusBar style={dark || theme === 'navy' ? 'light' : 'dark'} />
