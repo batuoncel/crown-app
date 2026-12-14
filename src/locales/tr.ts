@@ -194,6 +194,7 @@ export const tr: Record<string, string> = {
   "My {name} is worth about {value} today ({change} in 12 months). Valued with Crown:": "{name} saatim bugün yaklaşık {value} ediyor (12 ayda {change}). Crown ile değerlendi:",
   "NEW AWARD": "YENİ ROZET",
   "Navy": "Lacivert",
+  "Dark": "Koyu",
   "Never overpay for a watch again.": "Bir saate bir daha fazla ödeme.",
   "Never worn, stickers on. Adds about 12%.": "Hiç takılmamış, koruma bantları üzerinde. Yaklaşık %12 ekler.",
   "New": "Yeni",

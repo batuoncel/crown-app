@@ -3,7 +3,7 @@ import { Animated, Easing, Pressable, ScrollView, Text, View, useWindowDimension
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { C, F, display, money, num } from '../theme';
-import { BottomCTA, Button, Card, Enter, Icon, LineChart, Logo, Pill, Progress, RoundButton, T, WatchArt, WatchThumb } from '../ui';
+import { BottomCTA, Button, Card, Enter, Halo, Icon, LineChart, Logo, Pill, Progress, RoundButton, T, WatchArt, WatchThumb } from '../ui';
 import { Answers, BRANDS, MODELS, planSlots } from '../data';
 import { useStore } from '../store';
 import { t } from '../i18n';
@@ -33,7 +33,7 @@ const SLIDES = [
 function SlideScan({ y }: { y: Animated.AnimatedInterpolation<number> }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ position: 'absolute', width: 300, height: 300, borderRadius: 150, backgroundColor: C.halo }} />
+      <Halo />
       <Animated.View style={{ transform: [{ translateY: y }, { rotate: '-8deg' }] }}>
         <WatchArt size={170} />
       </Animated.View>
@@ -52,7 +52,7 @@ function SlideValue({ width }: { width: number }) {
   const data = [14150, 14260, 14090, 14300, 14200, 14330, 14220, 14390, 14280, 14450, 14400, 14560, 14750];
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ position: 'absolute', width: 300, height: 300, borderRadius: 150, backgroundColor: C.halo }} />
+      <Halo />
       <View style={[tag(), { width: Math.min(width - 64, 300), padding: 18 }]}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <View>
@@ -93,7 +93,7 @@ function SlideCollection({ width }: { width: number }) {
   const w = Math.min(width - 64, 300);
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ position: 'absolute', width: 300, height: 300, borderRadius: 150, backgroundColor: C.halo }} />
+      <Halo />
       <View style={[tag(), { width: w, padding: 16 }]}>
         <Text style={T.label}>{t("YOUR COLLECTION")}</Text>
         <Text style={{ fontFamily: F.serif, ...display(34), lineHeight: 40, color: C.ink }}>{money(29800)}</Text>

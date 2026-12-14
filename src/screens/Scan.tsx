@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { C, F, display, money, num, pct } from '../theme';
-import { BottomCTA, Button, Card, CountUp, Enter, Icon, LineChart, Pill, RoundButton, T, WatchArt, WatchThumb } from '../ui';
+import { BottomCTA, Button, Card, CountUp, Enter, Halo, Icon, LineChart, Pill, RoundButton, T, WatchArt, WatchThumb } from '../ui';
 import { pickPhoto, shrink } from '../photo';
 import { LIVE_SCAN, identifyPhoto, matchModel } from '../identify';
 import { customModel, hasPrice } from '../data';
@@ -313,7 +313,7 @@ export function Result() {
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 12 }} showsVerticalScrollIndicator={false}>
         <View style={{ height: 230, alignItems: 'center', justifyContent: 'center' }}>
-          <View style={{ position: 'absolute', width: 220, height: 220, borderRadius: 110, backgroundColor: C.halo }} />
+          <Halo size={220} />
           {scan.photo
             ? <Image source={{ uri: scan.photo }} style={{ width: 190, height: 190, borderRadius: 95, borderWidth: 4, borderColor: C.surface }} />
             : <Enter><WatchThumb brand={m.brand} size={170} radius={85} /></Enter>}

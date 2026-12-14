@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Image, Pressable, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { C, F, display, money, setPalette, ThemeName, isNavy } from './theme';
+import { C, F, display, headline, money, setPalette, ThemeName, isNavy } from './theme';
 import type { WatchKind } from './data';
 import { t } from './i18n';
 
@@ -55,8 +55,8 @@ export function Icon({ name, size = 22, color = C.ink, w = 1.8 }: { name: keyof 
 
 // ---------- typography ----------
 const makeT = () => StyleSheet.create({
-  h1: { fontFamily: F.serif, lineHeight: 44, color: C.ink, letterSpacing: -0.4, ...display(40) },
-  h2: { fontFamily: F.serif, lineHeight: 36, color: C.ink, letterSpacing: -0.3, ...display(32) },
+  h1: { fontFamily: F.serif, lineHeight: isNavy() ? 36 : 44, color: C.ink, letterSpacing: -0.4, ...display(40), ...headline() },
+  h2: { fontFamily: F.serif, lineHeight: isNavy() ? 30 : 36, color: C.ink, letterSpacing: -0.3, ...display(32), ...headline() },
   sub: { fontFamily: F.regular, fontSize: 16, lineHeight: 24, color: C.stone, marginTop: 10 },
   eyebrow: { fontFamily: F.bold, fontSize: 12, letterSpacing: 1.4, color: C.green, textTransform: 'uppercase' },
   body: { fontFamily: F.medium, fontSize: 15, color: C.ink },
@@ -90,7 +90,7 @@ export function Button({ title, onPress, icon, kind = 'primary', disabled, style
       accessibilityRole="button"
       accessibilityLabel={title}
     >
-      <Animated.View style={[{ height: kind === 'ghost' ? 44 : 56, borderRadius: 16, backgroundColor: bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: disabled ? 0.4 : 1, transform: [{ scale }] }, style]}>
+      <Animated.View style={[{ height: kind === 'ghost' ? 44 : 56, borderRadius: isNavy() ? 28 : 16, backgroundColor: bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: disabled ? 0.4 : 1, transform: [{ scale }] }, style]}>
         {icon ? <Icon name={icon} size={20} color={fg} /> : null}
         <Text style={{ fontFamily: kind === 'ghost' ? F.semibold : F.bold, fontSize: kind === 'ghost' ? 15 : 17, color: fg }}>{title}</Text>
       </Animated.View>
@@ -130,7 +130,9 @@ function Seg({ on }: { on: boolean }) {
 }
 
 export function Card({ children, style, selected }: { children: React.ReactNode; style?: ViewStyle; selected?: boolean }) {
-  return <View style={[{ backgroundColor: selected ? C.selectedBg : C.surface, borderRadius: 20, borderWidth: selected ? 2 : 1, borderColor: selected ? C.green : C.line }, style]}>{children}</View>;
+  // navy: borderless cards, Revolut-style; the selection ring stays
+  const edge = isNavy() ? (selected ? 2 : 0) : selected ? 2 : 1;
+  return <View style={[{ backgroundColor: selected ? C.selectedBg : C.surface, borderRadius: isNavy() ? 24 : 20, borderWidth: edge, borderColor: selected ? C.green : C.line }, style]}>{children}</View>;
 }
 
 export function Pill({ text, bg, fg, icon }: { text: string; bg: string; fg: string; icon?: string }) {
@@ -155,6 +157,26 @@ export function WatchThumb({ photo, brand, size, radius = size * 0.25, style }: 
   );
 }
 
+// Backdrop behind onboarding illustrations: a flat disc in classic, a soft light bloom in navy.
+let haloIds = 0;
+export function Halo({ size = 300 }: { size?: number }) {
+  const id = useRef('h' + haloIds++).current; // SVG ids are shared across the whole web page
+  if (!isNavy()) return <View style={{ position: 'absolute', width: size, height: size, borderRadius: size / 2, backgroundColor: C.halo }} />;
+  const s = size * 1.5;
+  return (
+    <Svg width={s} height={s} style={{ position: 'absolute' }} pointerEvents="none">
+      <Defs>
+        <RadialGradient id={id} cx="0.5" cy="0.5" r="0.5">
+          <Stop offset="0" stopColor="#9AA6FF" stopOpacity={0.34} />
+          <Stop offset="0.45" stopColor="#5B5FD8" stopOpacity={0.16} />
+          <Stop offset="1" stopColor="#000000" stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Circle cx={s / 2} cy={s / 2} r={s / 2} fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
 // Bottom call-to-action with a fixed-height slot under the main button (secondary button or note),
 // so the main button sits at the same spot on every onboarding screen and on the paywall.
 export function BottomCTA({ children, secondary, note }: { children: React.ReactNode; secondary?: React.ReactNode; note?: string }) {
@@ -171,13 +193,13 @@ export function BottomCTA({ children, secondary, note }: { children: React.React
 // segmented control (theme, currency, papers)
 export function Segmented<K extends string>({ options, value, onChange }: { options: { key: K; label: string }[]; value: K | null; onChange: (k: K) => void }) {
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: C.paper, borderRadius: 12, padding: 3, borderWidth: 1, borderColor: C.line }} accessibilityRole="radiogroup">
+    <View style={{ flexDirection: 'row', backgroundColor: isNavy() ? C.surface : C.paper, borderRadius: isNavy() ? 21 : 12, padding: 3, borderWidth: isNavy() ? 0 : 1, borderColor: C.line }} accessibilityRole="radiogroup">
       {options.map(o => {
         const on = o.key === value;
         return (
           <Pressable key={o.key} style={{ flex: 1 }} onPress={() => { Haptics.selectionAsync(); onChange(o.key); }} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-            <View style={{ height: 36, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.surface : 'transparent', borderWidth: on ? 1 : 0, borderColor: C.line }}>
-              <Text numberOfLines={1} style={{ fontFamily: on ? F.bold : F.semibold, fontSize: options.length > 3 ? 12.5 : 13.5, color: on ? C.ink : C.stone, paddingHorizontal: 4 }}>{o.label}</Text>
+            <View style={{ height: 36, borderRadius: isNavy() ? 18 : 9, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (isNavy() ? C.green : C.surface) : 'transparent', borderWidth: on && !isNavy() ? 1 : 0, borderColor: C.line }}>
+              <Text numberOfLines={1} style={{ fontFamily: on ? F.bold : F.semibold, fontSize: options.length > 3 ? 12.5 : 13.5, color: on ? (isNavy() ? C.onPrimary : C.ink) : C.stone, paddingHorizontal: 4 }}>{o.label}</Text>
             </View>
           </Pressable>
         );

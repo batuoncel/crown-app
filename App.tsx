@@ -3,7 +3,7 @@ import { ActivityIndicator, Animated, Platform, ScrollView, Text, View } from 'r
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFonts, InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif';
-import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from '@expo-google-fonts/manrope';
+import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
 import { C, F } from './src/theme';
 import { MODELS } from './src/data';
 import { WatchArt } from './src/ui';
@@ -114,7 +114,7 @@ function useWebUpdateCheck() {
 
 export default function App() {
   useWebUpdateCheck();
-  const [loaded, fontError] = useFonts({ InstrumentSerif_400Regular, Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold });
+  const [loaded, fontError] = useFonts({ InstrumentSerif_400Regular, Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
   // Don't block on fonts: in-app browsers can stall or fail the first font load. Fall back after a short wait.
   const [timedOut, setTimedOut] = useState(false);
   const [splashDone, setSplashDone] = useState(GALLERY);

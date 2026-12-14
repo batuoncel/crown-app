@@ -194,6 +194,7 @@ export const de: Record<string, string> = {
   "My {name} is worth about {value} today ({change} in 12 months). Valued with Crown:": "Meine {name} ist heute etwa {value} wert ({change} in 12 Monaten). Bewertet mit Crown:",
   "NEW AWARD": "NEUE AUSZEICHNUNG",
   "Navy": "Navy",
+  "Dark": "Dunkel",
   "Never overpay for a watch again.": "Nie wieder zu viel für eine Uhr bezahlen.",
   "Never worn, stickers on. Adds about 12%.": "Nie getragen, Schutzfolien drauf. Etwa 12 % mehr.",
   "New": "Neu",

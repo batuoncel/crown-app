@@ -281,7 +281,7 @@ export function Share_() {
   const v = ownedValue(owned, answers.papers);
   const ch = change12(m);
   const w = Math.min(width - 48, 340);
-  const bg = isNavy() ? '#101A2C' : C.green;
+  const bg = isNavy() ? '#141416' : C.green;
   const fg = '#F3EFE6', soft = 'rgba(243,239,230,.68)';
   const text = t('My {name} is worth about {value} today ({change} in 12 months). Valued with Crown:', { name: `${m.brand} ${m.name}`, value: money(round50(v.mid)), change: pct(ch) }) + ' ' + SITE;
 
@@ -381,7 +381,7 @@ export function Settings() {
       <View style={{ paddingHorizontal: 24, height: 44, justifyContent: 'center' }}><Text style={{ fontFamily: F.bold, fontSize: 16, color: C.ink }}>{t("Settings")}</Text></View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
         <Section label={t("APPEARANCE")}>
-          <Segmented<ThemeName> options={[{ key: 'classic', label: t('Classic') }, { key: 'navy', label: t('Navy') }]} value={theme} onChange={setTheme} />
+          <Segmented<ThemeName> options={[{ key: 'classic', label: t('Classic') }, { key: 'navy', label: t('Dark') }]} value={theme} onChange={setTheme} />
         </Section>
         <Section label={t('LANGUAGE')}>
           <Pressable onPress={() => { Haptics.selectionAsync(); setShowLangs(v => !v); }} accessibilityRole="button" accessibilityState={{ expanded: showLangs }}>

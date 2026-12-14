@@ -28,32 +28,32 @@ const CLASSIC = {
   nightStone: '#A39D90',
 };
 
-// Navy: marketplace-style dark theme (near-black navy, one blue accent, sans-serif headlines).
+// Navy (now the dark default): Revolut-style black, white pill buttons, heavy uppercase sans headlines.
 const NAVY: typeof CLASSIC = {
-  paper: '#0A0D12',
-  surface: '#141922',
-  ink: '#F1F3F6',
-  stone: '#97A0AE',
-  line: '#232A35',
-  green: '#2E6BE6',
-  greenSoft: '#16233D',
-  onPrimary: '#FFFFFF',
-  onPrimarySoft: '#C8D6F5',
-  brass: '#D4A84F',
-  brassSoft: '#2A2316',
-  brassInk: '#E5C27C',
-  up: '#35B877',
-  upSoft: '#11291D',
-  down: '#EF6B5B',
-  downSoft: '#2D1613',
-  halo: '#161D29',
-  selectedBg: '#18213A',
-  dash: '#2F3846',
-  dial: '#101C33',
-  dialHi: '#1D3358',
-  night: '#05070A',
-  nightText: '#F1F3F6',
-  nightStone: '#97A0AE',
+  paper: '#000000',
+  surface: '#141416',
+  ink: '#FFFFFF',
+  stone: '#8E8E93',
+  line: '#242427',
+  green: '#FFFFFF', // primary: white pills with black text
+  greenSoft: '#232326',
+  onPrimary: '#000000',
+  onPrimarySoft: '#3A3A3C',
+  brass: '#C9B48A',
+  brassSoft: '#24211B',
+  brassInk: '#D9C7A0',
+  up: '#2FD27A',
+  upSoft: '#0F2A1B',
+  down: '#FF5A5F',
+  downSoft: '#2E1315',
+  halo: '#1C1C1F',
+  selectedBg: '#1C1C1F',
+  dash: '#3A3A3C',
+  dial: '#15171C',
+  dialHi: '#2C3038',
+  night: '#000000',
+  nightText: '#FFFFFF',
+  nightStone: '#8E8E93',
 };
 
 // Mutable on purpose: screens read C/F at render time, and the app remounts on a theme change.
@@ -74,11 +74,14 @@ export const isNavy = () => themeName === 'navy';
 export function setPalette(name: ThemeName) {
   themeName = name;
   Object.assign(C, name === 'navy' ? NAVY : CLASSIC);
-  F.serif = name === 'navy' ? 'Manrope_700Bold' : 'InstrumentSerif_400Regular';
+  F.serif = name === 'navy' ? 'Manrope_800ExtraBold' : 'InstrumentSerif_400Regular';
 }
 
-// The sans display face reads larger than the serif at the same size.
-export const display = (size: number) => (themeName === 'navy' ? { fontSize: Math.round(size * 0.86), letterSpacing: -0.6 } : { fontSize: size });
+// The heavy sans display face reads larger than the serif at the same size.
+export const display = (size: number) => (themeName === 'navy' ? { fontSize: Math.round(size * 0.8), letterSpacing: -0.8 } : { fontSize: size });
+
+// Navy headlines are set in capitals, Revolut-style.
+export const headline = () => (themeName === 'navy' ? { textTransform: 'uppercase' as const } : {});
 
 // ---------- currency ----------
 // Prices are stored in USD and shown in the chosen currency at a fixed demo rate.
