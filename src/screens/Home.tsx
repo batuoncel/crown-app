@@ -234,7 +234,7 @@ export function Home() {
               <Enter key={m.id} delay={60 * i}>
                 <Pressable onPress={editing ? undefined : () => { Haptics.selectionAsync(); openWatch(m.id); }} accessibilityRole="button" accessibilityLabel={t('Open {name}', { name: `${m.brand} ${m.name}` })}>
                 <Card style={{ marginTop: 12, paddingVertical: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                  <WatchThumb photo={owned.photo} brand={m.brand} kind={m.kind} size={56} radius={14} />
+                  <WatchThumb photo={owned.photo} brand={m.brand} kind={m.kind} modelId={m.id} size={56} radius={14} />
                   <View style={{ flex: 1 }}>
                     <Text style={[T.b, { fontSize: 15 }, isNavy() && { textTransform: 'uppercase', letterSpacing: 0.3 }]} numberOfLines={1}>{m.brand} {m.name}</Text>
                     <Text style={[T.small, { fontSize: 12.5 }]} numberOfLines={1}>{owned.paid ? t('Paid {amount}', { amount: money(owned.paid) }) : m.ref}</Text>

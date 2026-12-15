@@ -317,7 +317,7 @@ export function Result() {
           <Halo size={220} />
           {scan.photo
             ? <Image source={{ uri: scan.photo }} style={{ width: 190, height: 190, borderRadius: 95, borderWidth: 4, borderColor: C.surface }} />
-            : <Enter><WatchThumb brand={m.brand} kind={m.kind} size={170} radius={85} /></Enter>}
+            : <Enter><WatchThumb brand={m.brand} kind={m.kind} modelId={m.id} size={170} radius={85} /></Enter>}
           <View style={{ position: 'absolute', bottom: 2 }}>
             <Pill text={scan.confirmed ? t('Chosen by you') : t('High match · {n}%', { n: scan.confidence ?? 94 })} bg={C.green} fg={C.onPrimary} icon="check" />
           </View>
@@ -477,7 +477,7 @@ export function Partial() {
             <Enter key={m.id} delay={80 * i}>
               <Pressable onPress={() => { Haptics.selectionAsync(); setSel(m.id); }} accessibilityRole="radio" accessibilityState={{ selected: s }}>
                 <Card selected={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: s ? 15 : 16, marginBottom: 12 }}>
-                  <WatchThumb brand={m.brand} kind={m.kind} size={52} radius={14} />
+                  <WatchThumb brand={m.brand} kind={m.kind} modelId={m.id} size={52} radius={14} />
                   <View style={{ flex: 1 }}>
                     <Text style={[T.label, { color: C.ink }]}>{m.brand.toUpperCase()}</Text>
                     <Text style={T.b}>{m.name}</Text>
@@ -532,7 +532,7 @@ export function Search() {
         ) : list.map(m => (
           <Pressable key={m.id} onPress={() => pick(m)}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
-              <WatchThumb brand={m.brand} kind={m.kind} size={44} radius={12} />
+              <WatchThumb brand={m.brand} kind={m.kind} modelId={m.id} size={44} radius={12} />
               <View style={{ flex: 1 }}>
                 <Text style={[T.b, { fontSize: 15 }]}>{m.brand} {m.name}</Text>
                 <Text style={T.small}>{m.ref}</Text>

@@ -79,7 +79,7 @@ export function WatchDetail() {
       <Header title={t("Your watch")} onBack={() => go('home')} right={<RoundButton icon="share" onPress={() => go('share')} label={t("Share value card")} />} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 28 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={{ alignItems: 'center', marginTop: 8 }}>
-          <Enter><WatchThumb photo={owned.photo} brand={m.brand} kind={m.kind} size={200} radius={28} /></Enter>
+          <Enter><WatchThumb photo={owned.photo} brand={m.brand} kind={m.kind} modelId={m.id} size={200} radius={28} /></Enter>
           <Pressable onPress={async () => { const p = await pickPhoto(); if (p) { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); updateWatch(m.id, { photo: p }); } }} hitSlop={8} accessibilityRole="button"
             style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, marginBottom: 14, paddingHorizontal: 14, height: 34, borderRadius: 17, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface }}>
             <Icon name="image" size={16} color={C.green} />
@@ -316,7 +316,7 @@ export function Share_() {
               <Text style={{ fontFamily: F.semibold, fontSize: 11.5, color: soft }}>{fmtDate(new Date(), { month: 'short', day: 'numeric', year: 'numeric' })}</Text>
             </View>
             <View style={{ alignItems: 'center', marginVertical: 14 }}>
-              <WatchThumb photo={owned.photo} brand={m.brand} kind={m.kind} size={w * 0.62} radius={22} style={{ borderWidth: 3, borderColor: 'rgba(243,239,230,.9)' }} />
+              <WatchThumb photo={owned.photo} brand={m.brand} kind={m.kind} modelId={m.id} size={w * 0.62} radius={22} style={{ borderWidth: 3, borderColor: 'rgba(243,239,230,.9)' }} />
             </View>
             <Text style={{ fontFamily: F.bold, fontSize: 12, letterSpacing: 1.6, color: '#D9B26A' }}>{m.brand.toUpperCase()}</Text>
             <Text style={{ fontFamily: F.serif, ...display(28), lineHeight: 32, color: fg }}>{m.name}</Text>

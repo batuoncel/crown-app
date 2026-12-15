@@ -1,5 +1,5 @@
-// Studio photos (generated, no brand marks) used by the navy theme.
-// One per case type stands in for a watch the user has not photographed yet.
+// Studio photos (generated) used by the navy theme.
+// Each catalogue watch has its own photo; one per case type stands in for anything else.
 import type { WatchKind } from './data';
 
 export const PHOTO = {
@@ -29,3 +29,25 @@ const KIND = {
 };
 
 export const kindPhoto = (kind?: WatchKind) => KIND[kind ?? 'diver'];
+
+// one studio photo per catalogue watch, keyed by model id
+const MODEL: Record<string, number> = {
+  'aqua-ww': require('../assets/watches/aqua-ww.jpg'),
+  'bb-79230g': require('../assets/watches/bb-79230g.jpg'),
+  'bb58-79030n': require('../assets/watches/bb58-79030n.jpg'),
+  'carrera-cbn2a1b': require('../assets/watches/carrera-cbn2a1b.jpg'),
+  'dj-126300': require('../assets/watches/dj-126300.jpg'),
+  'gmt-126710blro': require('../assets/watches/gmt-126710blro.jpg'),
+  'op-124300': require('../assets/watches/op-124300.jpg'),
+  'po-215': require('../assets/watches/po-215.jpg'),
+  'santos-wssa0018': require('../assets/watches/santos-wssa0018.jpg'),
+  'smp-21001': require('../assets/watches/smp-21001.jpg'),
+  'smp-21030': require('../assets/watches/smp-21030.jpg'),
+  'spb143': require('../assets/watches/spb143.jpg'),
+  'speedy-310': require('../assets/watches/speedy-310.jpg'),
+  'srpd': require('../assets/watches/srpd.jpg'),
+  'sub-126610ln': require('../assets/watches/sub-126610ln.jpg'),
+  'sub-126610lv': require('../assets/watches/sub-126610lv.jpg'),
+};
+
+export const modelPhoto = (id?: string) => (id ? MODEL[id] : undefined);

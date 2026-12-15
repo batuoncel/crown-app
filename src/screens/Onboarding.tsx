@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { C, F, display, isNavy, money, num } from '../theme';
 import { BottomCTA, Button, Card, ChangePill, Enter, Halo, Icon, LineChart, Logo, Pill, Progress, RoundButton, T, WatchArt, WatchThumb } from '../ui';
 import { Answers, BRANDS, MODELS, WatchKind, planSlots } from '../data';
-import { PHOTO } from '../photos';
+import { PHOTO, modelPhoto } from '../photos';
 import { useStore } from '../store';
 import { t } from '../i18n';
 
@@ -36,7 +36,7 @@ function SlideScan({ y }: { y: Animated.AnimatedInterpolation<number> }) {
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
       <Halo />
       <Animated.View style={{ transform: [{ translateY: y }, { rotate: isNavy() ? '0deg' : '-8deg' }] }}>
-        {isNavy() ? <Image source={PHOTO.hero} style={{ width: 300, height: 300 }} accessibilityIgnoresInvertColors /> : <WatchArt size={170} />}
+        {isNavy() ? <Image source={modelPhoto('sub-126610ln') ?? PHOTO.hero} style={{ width: 300, height: 300 }} accessibilityIgnoresInvertColors /> : <WatchArt size={170} />}
       </Animated.View>
       <View style={{ position: 'absolute', width: 220, height: 220, borderRadius: isNavy() ? 6 : 30, borderWidth: isNavy() ? 1.5 : 2, borderColor: isNavy() ? 'rgba(255,255,255,.5)' : C.brass, borderStyle: 'dashed', opacity: 0.8 }} />
       <Enter delay={500} style={{ position: 'absolute', right: 20, bottom: '12%' }}>
@@ -89,9 +89,9 @@ function SlideValue({ width }: { width: number }) {
 
 function SlideCollection({ width }: { width: number }) {
   const rows = [
-    { b: 'Rolex', n: 'Submariner Date', v: 15650, c: '▲ 4.2%', k: 'diver' as WatchKind },
-    { b: 'Omega', n: 'Speedmaster', v: 6680, c: '▲ 4.1%', k: 'chrono' as WatchKind },
-    { b: 'Cartier', n: 'Santos', v: 7470, c: '▲ 2.2%', k: 'square' as WatchKind },
+    { b: 'Rolex', n: 'Submariner Date', v: 15650, c: '▲ 4.2%', k: 'diver' as WatchKind, id: 'sub-126610ln' },
+    { b: 'Omega', n: 'Speedmaster', v: 6680, c: '▲ 4.1%', k: 'chrono' as WatchKind, id: 'speedy-310' },
+    { b: 'Cartier', n: 'Santos', v: 7470, c: '▲ 2.2%', k: 'square' as WatchKind, id: 'santos-wssa0018' },
   ];
   const w = Math.min(width - 64, 300);
   return (
@@ -102,7 +102,7 @@ function SlideCollection({ width }: { width: number }) {
         <Text style={{ fontFamily: F.serif, ...display(34), lineHeight: 40, color: C.ink }}>{money(29800)}</Text>
         {rows.map(r => (
           <View key={r.b} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
-            <WatchThumb brand={r.b} kind={r.k} size={isNavy() ? 42 : 34} radius={10} />
+            <WatchThumb brand={r.b} kind={r.k} modelId={r.id} size={isNavy() ? 42 : 34} radius={10} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.ink, textTransform: isNavy() ? 'uppercase' : 'none' }} numberOfLines={1}>{r.b} {r.n}</Text>
             </View>

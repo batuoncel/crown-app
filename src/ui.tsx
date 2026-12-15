@@ -4,7 +4,7 @@ import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradie
 import * as Haptics from 'expo-haptics';
 import { C, F, display, headline, money, setPalette, ThemeName, isNavy } from './theme';
 import type { WatchKind } from './data';
-import { kindPhoto } from './photos';
+import { kindPhoto, modelPhoto } from './photos';
 import { t } from './i18n';
 
 // ---------- icons (Phosphor-style strokes) ----------
@@ -181,8 +181,10 @@ export function Pill({ text, bg, fg, icon }: { text: string; bg: string; fg: str
 // The user's own photo of the watch. There are tens of thousands of references, so there is no
 // stock drawing per model: without a photo we show a brand monogram instead.
 // In the navy theme a studio photo of the same case type stands in until the user adds their own.
-export function WatchThumb({ photo, brand, kind, size, radius = size * 0.25, style }: { photo?: string; brand: string; kind?: WatchKind; size: number; radius?: number; style?: ViewStyle }) {
+export function WatchThumb({ photo, brand, kind, modelId, size, radius = size * 0.25, style }: { photo?: string; brand: string; kind?: WatchKind; modelId?: string; size: number; radius?: number; style?: ViewStyle }) {
   if (photo) return <Image source={{ uri: photo }} style={[{ width: size, height: size, borderRadius: radius, backgroundColor: C.line }, style as object]} accessibilityLabel={t('Your photo of the {brand}', { brand })} />;
+  const studio = modelPhoto(modelId);
+  if (studio) return <Image source={studio} style={[{ width: size, height: size, borderRadius: radius, backgroundColor: '#000000', borderWidth: 1, borderColor: C.line }, style as object]} accessibilityLabel={brand} />;
   if (isNavy() && kind) return <Image source={kindPhoto(kind)} style={[{ width: size, height: size, borderRadius: radius, backgroundColor: '#000000', borderWidth: 1, borderColor: C.line }, style as object]} accessibilityLabel={brand} />;
   const initials = brand.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   return (

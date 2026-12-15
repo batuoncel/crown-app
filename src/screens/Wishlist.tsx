@@ -31,7 +31,7 @@ function WishCard({ w }: { w: Wish }) {
   return (
     <Card style={{ marginTop: 12, padding: 16, borderColor: hit ? C.up : C.line, borderWidth: hit ? 2 : 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <WatchThumb brand={m.brand} kind={m.kind} size={48} radius={12} />
+        <WatchThumb brand={m.brand} kind={m.kind} modelId={m.id} size={48} radius={12} />
         <View style={{ flex: 1 }}>
           <Text style={[T.b, { fontSize: 15 }]} numberOfLines={1}>{m.brand} {m.name}</Text>
           <Text style={T.small}>{m.ref}</Text>
