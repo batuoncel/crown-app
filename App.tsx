@@ -125,7 +125,7 @@ export default function App() {
   const fontsReady = loaded || !!fontError || timedOut;
   return (
     <SafeAreaProvider>
-      <View style={{ flex: 1, backgroundColor: '#070b11' }}>
+      <View style={{ flex: 1, backgroundColor: '#000000' }}>
         {GALLERY && fontsReady ? <Gallery /> : fontsReady ? (
           <StoreProvider>
             <Router />
