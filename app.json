@@ -9,8 +9,11 @@
     "backgroundColor": "#070B11",
     "ios": {
       "supportsTablet": false,
+      "bundleIdentifier": "com.batuoncel.crown",
+      "buildNumber": "1",
       "infoPlist": {
-        "NSCameraUsageDescription": "Crown reads your watch dial to identify the model and show its value. Photos stay on your phone."
+        "NSCameraUsageDescription": "Crown reads your watch dial to identify the model and show its value. Photos stay on your phone.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
