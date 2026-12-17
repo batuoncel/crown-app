@@ -46,6 +46,19 @@ jobs:
           import os, time, json, urllib.request, urllib.error, jwt
           p8 = os.environ["ASC_KEY_P8"].replace("\r", "").strip() + "\n"
           bundle = os.environ["APP_BUNDLE"]
+          # Shape checks only (no secret values are printed), to tell a mistyped secret from a wrong key.
+          import re
+          from cryptography.hazmat.primitives.serialization import load_pem_private_key
+          kid, iss = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
+          print("ASC_KEY_ID: length", len(kid), "| 10 capitals/digits after trimming:", bool(re.fullmatch(r"[A-Z0-9]{10}", kid.strip())), "| extra spaces:", kid != kid.strip())
+          print("ASC_ISSUER_ID: looks like a UUID:", bool(re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", iss.strip())), "| extra spaces:", iss != iss.strip())
+          lines = [l for l in p8.splitlines() if l.strip()]
+          print("ASC_KEY_P8: lines", len(lines), "| BEGIN PRIVATE KEY first:", lines[0].strip() == "-----BEGIN PRIVATE KEY-----", "| END PRIVATE KEY last:", lines[-1].strip() == "-----END PRIVATE KEY-----")
+          try:
+              k = load_pem_private_key(p8.encode(), password=None)
+              print("ASC_KEY_P8: readable key, curve", k.curve.name)
+          except Exception as e:
+              print("::error::ASC_KEY_P8 is not a readable private key:", type(e).__name__)
           def call(method, path, data=None):
               tok = jwt.encode({"iss": os.environ["ASC_ISSUER_ID"].strip(), "iat": int(time.time()),
                                 "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
