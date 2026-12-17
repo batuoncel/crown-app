@@ -52,6 +52,10 @@ jobs:
           kid, iss = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
           print("ASC_KEY_ID: length", len(kid), "| 10 capitals/digits after trimming:", bool(re.fullmatch(r"[A-Z0-9]{10}", kid.strip())), "| extra spaces:", kid != kid.strip())
           print("ASC_ISSUER_ID: looks like a UUID:", bool(re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", iss.strip())), "| extra spaces:", iss != iss.strip())
+          k_, i_ = kid.strip(), iss.strip()
+          print("Compare with App Store Connect > Integrations > App Store Connect API:")
+          print("  Key ID starts with", " ".join(k_[:3]), "and ends with", " ".join(k_[-2:]))
+          print("  Issuer ID starts with", " ".join(i_[:4]), "and ends with", " ".join(i_[-4:]))
           lines = [l for l in p8.splitlines() if l.strip()]
           print("ASC_KEY_P8: lines", len(lines), "| BEGIN PRIVATE KEY first:", lines[0].strip() == "-----BEGIN PRIVATE KEY-----", "| END PRIVATE KEY last:", lines[-1].strip() == "-----END PRIVATE KEY-----")
           try:
