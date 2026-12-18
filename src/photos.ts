@@ -19,6 +19,10 @@ export const GUIDE_PHOTO: Record<string, number> = {
   fake: require('../assets/photos/guide_fakes.jpg'),
   papers: require('../assets/photos/guide_papers.jpg'),
   service: require('../assets/photos/guide_service.jpg'),
+  photo: require('../assets/photos/guide_photo.jpg'),
+  water: require('../assets/photos/guide_water.jpg'),
+  store: require('../assets/photos/guide_store.jpg'),
+  clean: require('../assets/photos/guide_clean.jpg'),
 };
 
 const KIND = {
