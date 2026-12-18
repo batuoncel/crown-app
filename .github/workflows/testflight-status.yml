@@ -64,8 +64,14 @@ jobs:
               except SystemExit:
                   continue
               open(f"crashes/{c['id']}.txt", "w").write(log)
-              keep = [l for l in log.splitlines() if any(w in l for w in ("Exception", "Termination", "Crashed", "reason", "RCTFatal", "Error", "abort"))]
-              print("\n".join(keep[:25]))
+              lines = log.splitlines()
+              keep = [l for l in lines if any(w in l for w in ("Exception", "Termination", "Crashed", "reason", "RCTFatal", "Error", "abort", "Symbol", "Referenced from", "Expected in", "Library", "dyld"))]
+              print("\n".join(keep[:40]))
+              # the lines right after the termination reason name the missing symbol or library
+              for i, l in enumerate(lines):
+                  if l.startswith("Termination Reason"):
+                      print("\n".join(lines[i:i + 12]))
+                      break
           PY
 
       - name: Keep the crash logs
