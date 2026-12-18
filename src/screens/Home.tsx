@@ -172,7 +172,7 @@ export function Home() {
           <Text style={T.label}>{t("YOUR COLLECTION")}</Text>
           <CountUp to={total} style={{ fontFamily: F.serif, ...display(52), lineHeight: 58, color: C.ink }} />
           <Text style={{ fontFamily: F.bold, fontSize: 14, color: delta >= 0 ? C.up : C.down }}>
-            {isNavy() ? (delta >= 0 ? '↗ +' : '↘ −') : delta >= 0 ? '▲ ' : '▼ '}{money(Math.abs(delta))} ({Math.abs(dpct).toFixed(1)}%) <Text style={{ fontFamily: F.medium, color: C.stone }}>{range === '1M' ? t('past month') : range === '6M' ? t('past 6 months') : range === '5Y' ? t('past 12 months (demo data covers 1 year)') : t('past 12 months')}</Text>
+            {isNavy() ? (delta >= 0 ? '↗\uFE0E +' : '↘\uFE0E −') : delta >= 0 ? '▲ ' : '▼ '}{money(Math.abs(delta))} ({Math.abs(dpct).toFixed(1)}%) <Text style={{ fontFamily: F.medium, color: C.stone }}>{range === '1M' ? t('past month') : range === '6M' ? t('past 6 months') : range === '5Y' ? t('past 12 months (demo data covers 1 year)') : t('past 12 months')}</Text>
           </Text>
           <View style={{ marginTop: 18, marginBottom: 8 }}>
             <LineChart data={shown} width={width - 48} height={isNavy() ? 150 : 110} color={C.green} />

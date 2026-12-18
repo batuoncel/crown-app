@@ -9,11 +9,6 @@ import { PHOTO, modelPhoto } from '../photos';
 import { useStore } from '../store';
 import { t } from '../i18n';
 
-// Demo switch between the classic and navy themes.
-export function ThemeToggle() {
-  const { theme, setTheme } = useStore();
-  return <RoundButton icon="contrast" label={theme === 'navy' ? t('Switch to classic theme') : t('Switch to navy theme')} onPress={() => { Haptics.selectionAsync(); setTheme(theme === 'navy' ? 'classic' : 'navy'); }} />;
-}
 
 export function TopBar({ step, onBack }: { step: number; onBack?: () => void }) {
   return (

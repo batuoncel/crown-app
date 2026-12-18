@@ -10,7 +10,6 @@ import { SellSignalCard } from './Signal';
 import { MarketCard } from './MarketCard';
 import { Answers, CONDITIONS, LIVE, hasPrice, Condition, MONTHS, SERVICE_YEARS, byId, change12, ownedValue, serviceDue } from '../data';
 import { useStore } from '../store';
-import { ThemeName } from '../theme';
 import { AVAILABLE_LANGS, LANGS, fmtDate, locale, t } from '../i18n';
 
 const SITE = 'https://batuoncel.github.io/crown-app/';
@@ -364,7 +363,7 @@ const curName = (c: { key: string; name: string }) => {
 
 // ---------- Settings ----------
 export function Settings() {
-  const { go, theme, setTheme, currency, setCurrencyPref, answers, setAnswers, pro, setPro, reset, feedback, lang, setLanguage, backupData, markBackedUp, restoreBackup, lastBackup, collection, accessCode, setAccessCode } = useStore();
+  const { go, currency, setCurrencyPref, answers, setAnswers, pro, setPro, reset, feedback, lang, setLanguage, backupData, markBackedUp, restoreBackup, lastBackup, collection, accessCode, setAccessCode } = useStore();
   const [codeText, setCodeText] = useState(accessCode ?? '');
   const [confirm, setConfirm] = useState(false);
   const [showLangs, setShowLangs] = useState(false);
@@ -380,9 +379,6 @@ export function Settings() {
     <View style={{ flex: 1 }}>
       <View style={{ paddingHorizontal: 24, height: 44, justifyContent: 'center' }}><Text style={{ fontFamily: F.bold, fontSize: 16, color: C.ink }}>{t("Settings")}</Text></View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
-        <Section label={t("APPEARANCE")}>
-          <Segmented<ThemeName> options={[{ key: 'classic', label: t('Classic') }, { key: 'navy', label: t('Dark') }]} value={theme} onChange={setTheme} />
-        </Section>
         <Section label={t('LANGUAGE')}>
           <Pressable onPress={() => { Haptics.selectionAsync(); setShowLangs(v => !v); }} accessibilityRole="button" accessibilityState={{ expanded: showLangs }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

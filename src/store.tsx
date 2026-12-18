@@ -121,6 +121,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           // every launch starts on Home; only an unfinished onboarding resumes where it stopped
           saved.route = saved.onboarded ? 'home' : RESUMABLE.includes(saved.route) ? saved.route : 'promise';
           if (!saved.deviceId) saved.deviceId = newDeviceId();
+          saved.theme = 'navy'; // the app only has the dark look now
           setS(saved);
         }
       })

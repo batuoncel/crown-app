@@ -525,23 +525,9 @@ export function CountUp({ to, style, duration = 900 }: { to: number; style: Text
 export function Logo({ color = C.ink, onLongPress }: { color?: string; onLongPress?: () => void }) {
   return (
     <Pressable onLongPress={onLongPress} delayLongPress={900} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityLabel={t("Crown")}>
-      {isNavy()
-        ? <CrownGlyph size={26} />
-        : <Image source={require('../assets/crown-mark-light.png')} style={{ width: 36, height: 36, marginHorizontal: -2 }} />}
-      <Text style={{ fontFamily: isNavy() ? F.bold : F.serif, fontSize: isNavy() ? 19 : 24, letterSpacing: isNavy() ? 4 : 3, color }}>{t("CROWN")}</Text>
+      <Image source={require('../assets/crown-mark-light.png')} style={{ width: 36, height: 36, marginHorizontal: -2 }} />
+      <Text style={{ fontFamily: 'InstrumentSerif_400Regular', fontSize: 24, letterSpacing: 3, color }}>{t("CROWN")}</Text>
     </Pressable>
   );
 }
 
-// Solid crown mark (navy theme): three points with ball tips on a band.
-export function CrownGlyph({ size = 26, color = C.brass }: { size?: number; color?: string }) {
-  return (
-    <Svg width={size} height={size * 0.8} viewBox="0 0 30 24">
-      <Path d="M3 7.5l6 5.5L15 4l6 9 6-5.5-2.2 11H5.2z" fill={color} />
-      <Rect x={5} y={20} width={20} height={3} rx={1} fill={color} />
-      <Circle cx={3} cy={6.5} r={2} fill={color} />
-      <Circle cx={15} cy={3} r={2} fill={color} />
-      <Circle cx={27} cy={6.5} r={2} fill={color} />
-    </Svg>
-  );
-}
