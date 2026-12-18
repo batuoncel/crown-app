@@ -52,4 +52,26 @@ jobs:
               ga = g["attributes"]
               testers = get(f"/betaGroups/{g['id']}/betaTesters?limit=50")["data"]
               print(f"Group '{ga['name']}': internal={ga['isInternalGroup']} all builds={ga.get('hasAccessToAllBuilds')} testers={len(testers)}")
+          # crash reports testers sent from TestFlight ("Share" after a crash)
+          os.makedirs("crashes", exist_ok=True)
+          crashes = get(f"/apps/{app['id']}/betaFeedbackCrashSubmissions?limit=5")["data"]
+          print("Crash reports sent from TestFlight:", len(crashes))
+          for c in crashes:
+              ca = c["attributes"]
+              print(f"--- crash {c['id']} at {ca.get('createdDate')} on {ca.get('deviceModel')} iOS {ca.get('osVersion')}")
+              try:
+                  log = get(f"/betaFeedbackCrashSubmissions/{c['id']}/crashLog")["data"]["attributes"]["logText"]
+              except SystemExit:
+                  continue
+              open(f"crashes/{c['id']}.txt", "w").write(log)
+              keep = [l for l in log.splitlines() if any(w in l for w in ("Exception", "Termination", "Crashed", "reason", "RCTFatal", "Error", "abort"))]
+              print("\n".join(keep[:25]))
           PY
+
+      - name: Keep the crash logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crash-logs
+          path: crashes/
+          if-no-files-found: ignore
